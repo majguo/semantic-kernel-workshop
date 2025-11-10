@@ -15,12 +15,12 @@ from agent_framework.azure import AzureOpenAIChatClient
 from a2a.client import A2ACardResolver, A2AClient
 from a2a.types import MessageSendParams, SendMessageRequest
 
-load_dotenv('../.env')
+load_dotenv("../.env")
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -69,14 +69,14 @@ async def book_flight(user_input: Annotated[str, "The user's flight booking requ
             )
 
             response = await client.send_message(request)
-            result = response.model_dump(mode='json', exclude_none=True)
+            result = response.model_dump(mode="json", exclude_none=True)
 
             logger.info(f"Flight booking tool response: {result}")
             return result["result"]["parts"][0]["text"]
 
     except Exception as e:
         logger.error(f"Error booking flight: {e}")
-        return f"Sorry, I encountered an error while trying to book your flight: {str(e)}"
+        return f"Sorry, I encountered an error while trying to book your flight: {e!s}"
 
 
 def create_travel_agent() -> ChatAgent:
@@ -145,9 +145,10 @@ async def index(request: Request):
     """Serve the main HTML interface."""
     try:
         html_path = os.path.join(os.path.dirname(__file__), "index.html")
-        print(html_path)
-        with open(html_path, "r", encoding="utf-8") as f:
-            html_content = f.read()
+        logger.info(f"Loading HTML from: {html_path}")
+        import aiofiles
+        async with aiofiles.open(html_path, "r", encoding="utf-8") as f:
+            html_content = await f.read()
         return HTMLResponse(content=html_content)
     except FileNotFoundError:
         logger.error("index.html file not found")
@@ -164,5 +165,5 @@ def main() -> None:
     uvicorn.run(app, host=SERVER_HOST, port=SERVER_PORT)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -15,8 +15,7 @@ class TestSemanticKernelFlightBookingAgent:
     @pytest.fixture
     def mock_chat_client(self):
         """Create a mock chat client."""
-        mock_client = MagicMock(spec=AzureOpenAIChatClient)
-        return mock_client
+        return MagicMock(spec=AzureOpenAIChatClient)
 
     @pytest.fixture
     def mock_chat_agent(self):
@@ -30,7 +29,7 @@ class TestSemanticKernelFlightBookingAgent:
     @pytest.fixture
     def agent(self, mock_chat_client, mock_chat_agent):
         """Create a flight booking agent instance for testing."""
-        with patch('agent.AzureOpenAIChatClient', return_value=mock_chat_client):
+        with patch("agent.AzureOpenAIChatClient", return_value=mock_chat_client):
             mock_chat_client.create_agent = MagicMock(return_value=mock_chat_agent)
             return SemanticKernelFlightBookingAgent()
 
@@ -183,7 +182,7 @@ class TestSemanticKernelFlightBookingAgentExecutor:
     @pytest.fixture
     def executor(self):
         """Create an executor instance for testing."""
-        with patch('agent_executor.SemanticKernelFlightBookingAgent'):
+        with patch("agent_executor.SemanticKernelFlightBookingAgent"):
             return SemanticKernelFlightBookingAgentExecutor()
 
     @pytest.fixture
@@ -193,20 +192,20 @@ class TestSemanticKernelFlightBookingAgentExecutor:
         context.get_user_input.return_value = "I want to book a flight"
         context.current_task = None
         context.context_id = str(uuid4())
-        
+
         # Create a proper mock message with required attributes
         mock_message = MagicMock()
         mock_message.role = "user"
         mock_message.task_id = str(uuid4())
         mock_message.context_id = str(uuid4())
-        
+
         # Mock parts with proper structure
         mock_part = MagicMock()
         mock_text_part = MagicMock()
         mock_text_part.text = "I want to book a flight"
         type(mock_part).root = PropertyMock(return_value=mock_text_part)
         mock_message.parts = [mock_part]
-        
+
         context.message = mock_message
         return context
 
@@ -228,11 +227,11 @@ class TestSemanticKernelFlightBookingAgentExecutor:
         executor.agent.book_flight = AsyncMock(
             return_value="Flight booking confirmed!")
 
-        with patch('agent_executor.new_task') as mock_new_task:
+        with patch("agent_executor.new_task") as mock_new_task:
             mock_task = MagicMock()
             mock_task.id = str(uuid4())
             mock_new_task.return_value = mock_task
-            
+
             await executor.execute(mock_context, mock_event_queue)
 
         executor.agent.book_flight.assert_called_once_with(
@@ -258,11 +257,11 @@ class TestSemanticKernelFlightBookingAgentExecutor:
         executor.agent.book_flight = AsyncMock(
             side_effect=ValueError("Missing departure city"))
 
-        with patch('agent_executor.new_task') as mock_new_task:
+        with patch("agent_executor.new_task") as mock_new_task:
             mock_task = MagicMock()
             mock_task.id = str(uuid4())
             mock_new_task.return_value = mock_task
-            
+
             await executor.execute(mock_context, mock_event_queue)
 
         # Should enqueue error message
@@ -274,11 +273,11 @@ class TestSemanticKernelFlightBookingAgentExecutor:
         executor.agent.book_flight = AsyncMock(
             side_effect=Exception("Unexpected error"))
 
-        with patch('agent_executor.new_task') as mock_new_task:
+        with patch("agent_executor.new_task") as mock_new_task:
             mock_task = MagicMock()
             mock_task.id = str(uuid4())
             mock_new_task.return_value = mock_task
-            
+
             await executor.execute(mock_context, mock_event_queue)
 
         # Should enqueue error message
